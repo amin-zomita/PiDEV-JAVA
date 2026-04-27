@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.control.*?>
+
+<HBox xmlns="http://javafx.com/javafx"
+      xmlns:fx="http://javafx.com/fxml"
+      fx:controller="controllers.MainLayoutController"
+      stylesheets="@style.css"
+      styleClass="root-layout">
+
+    <!-- SIDEBAR -->
+    <VBox styleClass="sidebar" prefWidth="210" minWidth="210">
+
+        <!-- Logo -->
+        <HBox styleClass="sidebar-logo" alignment="CENTER_LEFT">
+            <Label text="🏥 Thérap." styleClass="logo-text"/>
+        </HBox>
+
+        <!-- Nav items -->
+
+        <VBox styleClass="nav-section" VBox.vgrow="ALWAYS" spacing="4">
+
+            <Button fx:id="btnNavDashboard"
+                    text="  📊  Tableau de bord"
+                    onAction="#showDashboard"
+                    styleClass="nav-item nav-active"
+                    maxWidth="Infinity"/>
+
+            <Button fx:id="btnNavSuivi"
+                    text="  🩺  Suivi Thérapeutique"
+                    onAction="#showSuivi"
+                    styleClass="nav-item"
+                    maxWidth="Infinity"/>
+
+            <Button fx:id="btnNavPrescription"
+                    text="  💊  Prescriptions"
+                    onAction="#showPrescriptions"
+                    styleClass="nav-item"
+                    maxWidth="Infinity"/>
+
+            <Button fx:id="btnNavMap"
+                    text="  🗺️  Pharmacies"
+                    onAction="#showMap"
+                    styleClass="nav-item"
+                    maxWidth="Infinity"/>
+
+            <Button fx:id="btnNavCalendar"
+                    text="  🗓️  Calendrier"
+                    onAction="#showCalendar"
+                    styleClass="nav-item"
+                    maxWidth="Infinity"/>
+
+        </VBox>
+
+        <!-- Bottom user area -->
+        <VBox styleClass="sidebar-footer">
+            <Label text="PiDEV · ESPRIT" styleClass="footer-text"/>
+            <Label text="Java · JavaFX · JDBC" styleClass="footer-sub"/>
+        </VBox>
+
+    </VBox>
+
+    <!-- MAIN CONTENT AREA -->
+    <VBox HBox.hgrow="ALWAYS">
+
+        <!-- TOP BAR -->
+        <HBox styleClass="topbar" alignment="CENTER_LEFT">
+            <Label fx:id="lblPageTitle"
+                   text="Suivi Thérapeutique"
+                   styleClass="topbar-title"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Label fx:id="lblDate" styleClass="topbar-date"/>
+        </HBox>
+
+        <!-- CONTENT PANE — swapped by controller -->
+        <StackPane fx:id="contentPane" VBox.vgrow="ALWAYS"/>
+
+    </VBox>
+
+</HBox>

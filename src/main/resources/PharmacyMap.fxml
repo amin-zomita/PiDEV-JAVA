@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.web.*?>
+
+<VBox spacing="0"
+      xmlns="http://javafx.com/javafx"
+      xmlns:fx="http://javafx.com/fxml"
+      fx:controller="controllers.PharmacyMapController"
+      style="-fx-background-color: #F8FAFC;">
+
+    <!-- TOOLBAR -->
+    <HBox spacing="10" alignment="CENTER_LEFT"
+          style="-fx-padding: 12 24 12 24; -fx-background-color: white;
+                 -fx-border-color: transparent transparent #E2E8F0 transparent;
+                 -fx-border-width: 0 0 1 0;">
+
+        <!-- Search -->
+        <Label text="🏙️" style="-fx-font-size: 16px;"/>
+        <TextField fx:id="tfCity"
+                   promptText="Ex: Sfax, Sousse, Monastir..."
+                   prefWidth="200"
+                   styleClass="search-field"
+                   onAction="#searchCity"/>
+        <Button text="🔍 Rechercher" onAction="#searchCity"
+                styleClass="btn btn-add"/>
+
+        <Separator orientation="VERTICAL" style="-fx-padding: 0 8;"/>
+
+        <!-- Quick city buttons -->
+        <Button text="Tunis"    onAction="#searchTunis"    styleClass="btn btn-filter"/>
+        <Button text="Sfax"     onAction="#searchSfax"     styleClass="btn btn-filter"/>
+        <Button text="Sousse"   onAction="#searchSousse"   styleClass="btn btn-filter"/>
+        <Button text="Monastir" onAction="#searchMonastir" styleClass="btn btn-filter"/>
+
+        <Region HBox.hgrow="ALWAYS"/>
+
+        <Label fx:id="lblStatus" text="📍 Tunis — par défaut"
+               style="-fx-font-size: 11px; -fx-text-fill: #94A3B8;"/>
+    </HBox>
+
+    <!-- MAP — constrained height -->
+    <WebView fx:id="webView"
+             prefHeight="520"
+             VBox.vgrow="ALWAYS"/>
+
+</VBox>

@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.control.*?>
+
+<VBox spacing="0"
+      xmlns="http://javafx.com/javafx"
+      xmlns:fx="http://javafx.com/fxml"
+      fx:controller="controllers.CalendarController"
+      style="-fx-background-color: #F8FAFC;">
+
+    <!-- HEADER -->
+    <HBox alignment="CENTER_LEFT" spacing="12"
+          style="-fx-padding: 14 24; -fx-background-color: white;
+                 -fx-border-color: transparent transparent #E2E8F0 transparent;
+                 -fx-border-width: 0 0 1 0;">
+
+        <Button text="‹" onAction="#prevMonth" styleClass="btn btn-filter"
+                style="-fx-font-size: 16px; -fx-padding: 4 12;"/>
+
+        <Label fx:id="lblMonthYear"
+               text="Avril 2026"
+               style="-fx-font-size: 15px; -fx-font-weight: bold;
+                      -fx-text-fill: #1E293B; -fx-min-width: 160px;
+                      -fx-alignment: CENTER;"/>
+
+        <Button text="›" onAction="#nextMonth" styleClass="btn btn-filter"
+                style="-fx-font-size: 16px; -fx-padding: 4 12;"/>
+
+        <Button text="Aujourd'hui" onAction="#goToday"
+                styleClass="btn btn-edit" style="-fx-padding: 6 14;"/>
+
+        <Region HBox.hgrow="ALWAYS"/>
+
+        <!-- Legend -->
+        <HBox spacing="12" alignment="CENTER_LEFT">
+            <HBox spacing="4" alignment="CENTER_LEFT">
+                <Label style="-fx-background-color: #10B981; -fx-min-width: 12;
+                              -fx-min-height: 12; -fx-background-radius: 3;"/>
+                <Label text="En cours"  style="-fx-font-size: 11px; -fx-text-fill: #475569;"/>
+            </HBox>
+            <HBox spacing="4" alignment="CENTER_LEFT">
+                <Label style="-fx-background-color: #3B82F6; -fx-min-width: 12;
+                              -fx-min-height: 12; -fx-background-radius: 3;"/>
+                <Label text="Planifié"  style="-fx-font-size: 11px; -fx-text-fill: #475569;"/>
+            </HBox>
+            <HBox spacing="4" alignment="CENTER_LEFT">
+                <Label style="-fx-background-color: #F59E0B; -fx-min-width: 12;
+                              -fx-min-height: 12; -fx-background-radius: 3;"/>
+                <Label text="Suspendu"  style="-fx-font-size: 11px; -fx-text-fill: #475569;"/>
+            </HBox>
+            <HBox spacing="4" alignment="CENTER_LEFT">
+                <Label style="-fx-background-color: #64748B; -fx-min-width: 12;
+                              -fx-min-height: 12; -fx-background-radius: 3;"/>
+                <Label text="Terminé"   style="-fx-font-size: 11px; -fx-text-fill: #475569;"/>
+            </HBox>
+        </HBox>
+    </HBox>
+
+    <!-- DAY HEADERS -->
+    <GridPane fx:id="dayHeaderGrid"
+              style="-fx-background-color: #F8FAFC;
+                     -fx-border-color: transparent transparent #E2E8F0 transparent;
+                     -fx-border-width: 0 0 1 0;"/>
+
+    <!-- CALENDAR GRID -->
+    <ScrollPane fitToWidth="true" VBox.vgrow="ALWAYS"
+                style="-fx-background-color: #F8FAFC; -fx-background: #F8FAFC;
+                       -fx-border-color: transparent;">
+        <GridPane fx:id="calendarGrid" style="-fx-background-color: #F8FAFC;"/>
+    </ScrollPane>
+
+</VBox>

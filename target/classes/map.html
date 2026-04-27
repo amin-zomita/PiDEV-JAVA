@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8"/>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html, body, #map { width: 100%; height: 100vh; }
+        .custom-popup .leaflet-popup-content-wrapper {
+            border-radius: 10px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+            border: none;
+            padding: 0;
+        }
+        .popup-content { padding: 12px 16px; min-width: 180px; }
+        .popup-name { font-size: 13px; font-weight: bold; color: #1E293B; margin-bottom: 4px; }
+        .popup-address { font-size: 11px; color: #64748B; margin-bottom: 8px; line-height: 1.4; }
+        .popup-badge {
+            display: inline-block; background: #D1FAE5; color: #065F46;
+            font-size: 10px; font-weight: bold; padding: 2px 8px; border-radius: 20px;
+        }
+        .loading-overlay {
+            position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(248,250,252,0.92);
+            display: flex; flex-direction: column; align-items: center;
+            justify-content: center; z-index: 9999;
+            font-family: 'Segoe UI', sans-serif;
+        }
+        .loading-spinner {
+            width: 36px; height: 36px; border: 3px solid #E2E8F0;
+            border-top-color: #10B981; border-radius: 50%;
+            animation: spin 0.8s linear infinite; margin-bottom: 12px;
+        }
+        .loading-text { font-size: 13px; color: #64748B; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .info-bar {
+            position: absolute; bottom: 16px; left: 50%;
+            transform: translateX(-50%); background: white;
+            border-radius: 8px; padding: 8px 16px; font-size: 12px;
+            color: #475569; box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            z-index: 1000; white-space: nowrap;
+        }
+    </style>
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"/>
+</head>
+<body>
+
+<div id="map"></div>
+<div class="loading-overlay" id="loader">
+    <div class="loading-spinner"></div>
+    <div class="loading-text">Chargement des pharmacies...</div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+    var DEFAULT_LAT = 36.8065;
+    var DEFAULT_LNG = 10.1815;
+    var SEARCH_RADIUS = 5000;
+
+    var map = L.map('map').setView([DEFAULT_LAT, DEFAULT_LNG], 14);
+
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '© OpenStreetMap contributors',
+        maxZoom: 19
+    }).addTo(map);
+
+    var pharmacyIcon = L.divIcon({
+        className: '',
+        html: '<div style="background:#10B981;width:32px;height:32px;border-radius:50%;'
+            + 'border:3px solid white;box-shadow:0 2px 8px rgba(0,0,0,0.3);'
+            + 'display:flex;align-items:center;justify-content:center;'
+            + 'font-size:16px;cursor:pointer;">💊</div>',
+        iconSize: [32, 32], iconAnchor: [16, 16], popupAnchor: [0, -20]
+    });
+
+    var userIcon = L.divIcon({
+        className: '',
+        html: '<div style="background:#3B82F6;width:16px;height:16px;border-radius:50%;'
+            + 'border:3px solid white;box-shadow:0 2px 8px rgba(59,130,246,0.5);"></div>',
+        iconSize: [16, 16], iconAnchor: [8, 8]
+    });
+
+    var pharmacyMarkers = [];
+    var userMarker = null;
+    var infoBar = null;
+    var isLoading = false;
+
+    // ── Build markers from API response ────────────────────────────────────
+    function buildMarkers(elements) {
+        clearMarkers();
+        if (elements.length === 0) {
+            showInfoBar('Aucune pharmacie trouvée dans ce secteur.');
+            return;
+        }
+        elements.forEach(function(el) {
+            if (!el.lat || !el.lon) return;
+            var name    = el.tags.name || 'Pharmacie';
+            var address = buildAddress(el.tags);
+            var phone   = el.tags.phone || el.tags['contact:phone'] || '';
+            var opening = el.tags.opening_hours || '';
+
+            var marker = L.marker([el.lat, el.lon], { icon: pharmacyIcon });
+            var popupHtml = '<div class="popup-content">'
+                + '<div class="popup-name">💊 ' + name + '</div>'
+                + (address ? '<div class="popup-address">📍 ' + address + '</div>' : '')
+                + (phone   ? '<div class="popup-address">📞 ' + phone   + '</div>' : '')
+                + (opening ? '<div class="popup-address">🕐 ' + opening + '</div>' : '')
+                + '<span class="popup-badge">Pharmacie</span></div>';
+            marker.bindPopup(popupHtml, { className: 'custom-popup', maxWidth: 240 });
+            marker.addTo(map);
+            pharmacyMarkers.push(marker);
+        });
+        showInfoBar(elements.length + ' pharmacies trouvées (rayon ' + (SEARCH_RADIUS/1000) + ' km)');
+    }
+
+    // ── Fetch from a given Overpass server URL ──────────────────────────────
+    function fetchFromServer(serverUrl, onSuccess, onError) {
+        fetch(serverUrl)
+            .then(function(r) {
+                if (!r.ok) throw new Error('HTTP ' + r.status);
+                return r.json();
+            })
+            .then(function(data) { onSuccess(data.elements || []); })
+            .catch(function(err) { onError(err); });
+    }
+
+    // ── Main load function with automatic fallback to 3 servers ────────────
+    function loadPharmacies(lat, lng) {
+        if (isLoading) return;
+        isLoading = true;
+        document.getElementById('loader').style.display = 'flex';
+
+        var query = '[out:json][timeout:30];'
+            + 'node["amenity"="pharmacy"]'
+            + '(around:' + SEARCH_RADIUS + ',' + lat + ',' + lng + ');'
+            + 'out body;';
+
+        var encoded = encodeURIComponent(query);
+
+        // 3 Overpass servers — try them in order
+        var servers = [
+            'https://overpass-api.de/api/interpreter?data=' + encoded,
+            'https://overpass.kumi.systems/api/interpreter?data=' + encoded,
+            'https://maps.mail.ru/osm/tools/overpass/api/interpreter?data=' + encoded
+        ];
+
+        var serverIndex = 0;
+
+        function tryNext() {
+            if (serverIndex >= servers.length) {
+                // All servers failed
+                isLoading = false;
+                document.getElementById('loader').style.display = 'none';
+                showInfoBar('❌ Service indisponible. Réessayez dans quelques secondes.');
+                return;
+            }
+
+            var url = servers[serverIndex++];
+            fetchFromServer(
+                url,
+                function(elements) {
+                    isLoading = false;
+                    document.getElementById('loader').style.display = 'none';
+                    buildMarkers(elements);
+                },
+                function(err) {
+                    console.warn('Server failed, trying next...', err);
+                    setTimeout(tryNext, 800); // wait 0.8s before next server
+                }
+            );
+        }
+
+        tryNext();
+    }
+
+    function buildAddress(tags) {
+        var parts = [];
+        if (tags['addr:housenumber']) parts.push(tags['addr:housenumber']);
+        if (tags['addr:street'])      parts.push(tags['addr:street']);
+        if (tags['addr:city'])        parts.push(tags['addr:city']);
+        return parts.join(', ');
+    }
+
+    function clearMarkers() {
+        pharmacyMarkers.forEach(function(m) { map.removeLayer(m); });
+        pharmacyMarkers = [];
+    }
+
+    function showInfoBar(text) {
+        if (!infoBar) {
+            infoBar = document.createElement('div');
+            infoBar.className = 'info-bar';
+            document.body.appendChild(infoBar);
+        }
+        infoBar.textContent = text;
+    }
+
+    // ── Initial load ────────────────────────────────────────────────────────
+    if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(
+            function(pos) {
+                var lat = pos.coords.latitude;
+                var lng = pos.coords.longitude;
+                map.setView([lat, lng], 14);
+                if (userMarker) map.removeLayer(userMarker);
+                userMarker = L.marker([lat, lng], { icon: userIcon })
+                    .addTo(map)
+                    .bindPopup('<div class="popup-content"><div class="popup-name">📍 Votre position</div></div>');
+                loadPharmacies(lat, lng);
+            },
+            function() {
+                loadPharmacies(DEFAULT_LAT, DEFAULT_LNG);
+            }
+        );
+    } else {
+        loadPharmacies(DEFAULT_LAT, DEFAULT_LNG);
+    }
+
+    // ── Re-search on map move (debounced) ───────────────────────────────────
+    var moveTimer = null;
+    map.on('moveend', function() {
+        clearTimeout(moveTimer);
+        moveTimer = setTimeout(function() {
+            var center = map.getCenter();
+            loadPharmacies(center.lat, center.lng);
+        }, 600); // wait 600ms after move stops
+    });
+</script>
+</body>
+</html>
