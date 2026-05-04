@@ -8,7 +8,7 @@
       stylesheets="@style.css"
       styleClass="root-layout">
 
-    <!-- SIDEBAR -->
+    <!-- ── SIDEBAR ──────────────────────────────────────────────────── -->
     <VBox styleClass="sidebar" prefWidth="210" minWidth="210">
 
         <!-- Logo -->
@@ -17,7 +17,6 @@
         </HBox>
 
         <!-- Nav items -->
-
         <VBox styleClass="nav-section" VBox.vgrow="ALWAYS" spacing="4">
 
             <Button fx:id="btnNavDashboard"
@@ -50,9 +49,19 @@
                     styleClass="nav-item"
                     maxWidth="Infinity"/>
 
+            <!-- Separator line between sections -->
+            <Separator style="-fx-padding: 6 0;
+                              -fx-border-color: rgba(255,255,255,0.06);"/>
+
+            <Button fx:id="btnNavStock"
+                    text="  🔬  Stock Médicaments"
+                    onAction="#showStockChecker"
+                    styleClass="nav-item"
+                    maxWidth="Infinity"/>
+
         </VBox>
 
-        <!-- Bottom user area -->
+        <!-- Footer -->
         <VBox styleClass="sidebar-footer">
             <Label text="PiDEV · ESPRIT" styleClass="footer-text"/>
             <Label text="Java · JavaFX · JDBC" styleClass="footer-sub"/>
@@ -60,19 +69,19 @@
 
     </VBox>
 
-    <!-- MAIN CONTENT AREA -->
+    <!-- ── MAIN CONTENT ──────────────────────────────────────────────── -->
     <VBox HBox.hgrow="ALWAYS">
 
-        <!-- TOP BAR -->
+        <!-- Top bar -->
         <HBox styleClass="topbar" alignment="CENTER_LEFT">
             <Label fx:id="lblPageTitle"
-                   text="Suivi Thérapeutique"
+                   text="Tableau de bord"
                    styleClass="topbar-title"/>
             <Region HBox.hgrow="ALWAYS"/>
             <Label fx:id="lblDate" styleClass="topbar-date"/>
         </HBox>
 
-        <!-- CONTENT PANE — swapped by controller -->
+        <!-- Content pane swapped by controller -->
         <StackPane fx:id="contentPane" VBox.vgrow="ALWAYS"/>
 
     </VBox>

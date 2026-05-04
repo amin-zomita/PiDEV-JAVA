@@ -19,69 +19,59 @@ public class MainLayoutController implements Initializable {
     @FXML private StackPane contentPane;
     @FXML private Label     lblPageTitle;
     @FXML private Label     lblDate;
-    @FXML private Button    btnNavDashboard;      // ✅ new
+    @FXML private Button    btnNavDashboard;
     @FXML private Button    btnNavSuivi;
     @FXML private Button    btnNavPrescription;
-    @FXML private Button btnNavMap;
-    @FXML private Button btnNavCalendar;
+    @FXML private Button    btnNavMap;
+    @FXML private Button    btnNavCalendar;
+    @FXML private Button    btnNavStock;          // ← NEW
 
     @Override
     public void initialize(URL url, ResourceBundle rb) {
         lblDate.setText(LocalDate.now()
                 .format(DateTimeFormatter.ofPattern("dd MMMM yyyy",
                         java.util.Locale.FRENCH)));
-
-        // ✅ Default page is now Dashboard
-        loadPage("/Dashboard.fxml", "Tableau de bord",
-                btnNavDashboard, btnNavSuivi,
-                btnNavPrescription, btnNavMap, btnNavCalendar);
+        loadPage("/Dashboard.fxml", "Tableau de bord", btnNavDashboard);
     }
 
-    @FXML
-    private void showDashboard() {        // ✅ new
-        loadPage("/Dashboard.fxml", "Tableau de bord",
-                btnNavDashboard, btnNavSuivi,
-                btnNavPrescription, btnNavMap, btnNavCalendar);
+    @FXML private void showDashboard() {
+        loadPage("/Dashboard.fxml", "Tableau de bord", btnNavDashboard);
     }
 
-    @FXML
-    private void showSuivi() {
-        loadPage("/SuiviList.fxml", "Suivi Thérapeutique",
-                btnNavSuivi, btnNavDashboard,
-                btnNavPrescription, btnNavMap, btnNavCalendar);
+    @FXML private void showSuivi() {
+        loadPage("/SuiviList.fxml", "Suivi Thérapeutique", btnNavSuivi);
     }
 
-    @FXML
-    private void showPrescriptions() {
-        loadPage("/PrescriptionList.fxml", "Prescriptions Médicales",
-                btnNavPrescription, btnNavDashboard,
-                btnNavSuivi, btnNavMap, btnNavCalendar);
-
+    @FXML private void showPrescriptions() {
+        loadPage("/PrescriptionList.fxml", "Prescriptions Médicales", btnNavPrescription);
     }
 
-    @FXML
-    private void showMap() {
-        loadPage("/PharmacyMap.fxml", "Carte des Pharmacies",
-                btnNavMap, btnNavDashboard,
-                btnNavSuivi, btnNavPrescription, btnNavCalendar);
+    @FXML private void showMap() {
+        loadPage("/PharmacyMap.fxml", "Carte des Pharmacies", btnNavMap);
     }
 
-    @FXML
-    private void showCalendar() {
-        loadPage("/CalendarView.fxml", "Calendrier des Suivis",
-                btnNavCalendar, btnNavDashboard,
-                btnNavSuivi, btnNavPrescription, btnNavMap);
+    @FXML private void showCalendar() {
+        loadPage("/CalendarView.fxml", "Calendrier des Suivis", btnNavCalendar);
     }
 
-    // ✅ Now accepts varargs — one active, any number of inactives
-    private void loadPage(String fxml, String title,
-                          Button active, Button... inactives) {
+    @FXML private void showStockChecker() {           // ← NEW
+        loadPage("/StockChecker.fxml", "Vérificateur de Stock", btnNavStock);
+    }
+
+    private void loadPage(String fxml, String title, Button active) {
         try {
             Parent page = FXMLLoader.load(getClass().getResource(fxml));
             contentPane.getChildren().setAll(page);
             lblPageTitle.setText(title);
+
+            // Reset all nav items then activate the selected one
+            for (Button b : new Button[]{
+                    btnNavDashboard, btnNavSuivi, btnNavPrescription,
+                    btnNavMap, btnNavCalendar, btnNavStock}) {
+                if (b != null) b.getStyleClass().remove("nav-active");
+            }
             active.getStyleClass().add("nav-active");
-            for (Button b : inactives) b.getStyleClass().remove("nav-active");
+
         } catch (IOException e) {
             System.err.println("Navigation error: " + e.getMessage());
         }

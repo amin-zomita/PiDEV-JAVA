@@ -12,7 +12,13 @@ controllers\SuiviFormController.class
 controllers\MainFX.class
 models\SuiviTherapeutique.class
 services\ServicePrescriptionMedicale.class
+controllers\CalendarController$Colors.class
 controllers\SuiviController$1.class
+services\ServiceStock$CheckResult.class
+services\ServiceStock.class
+controllers\StockCheckerController.class
+services\ServiceStock$RxResult.class
 controllers\MainLayoutController.class
 controllers\PrescriptionController$1.class
 controllers\CalendarController.class
+models\StockMedicament.class

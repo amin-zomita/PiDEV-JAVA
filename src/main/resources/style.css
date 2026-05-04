@@ -1,3 +1,7 @@
+/* ══════════════════════════════════════════════════════════
+   GESTION THÉRAPEUTIQUE — Global Stylesheet
+   ══════════════════════════════════════════════════════════ */
+
 /* ── BASE ───────────────────────────────────────────────── */
 .root-layout {
     -fx-font-family: "Segoe UI";
@@ -8,6 +12,7 @@
 .sidebar {
     -fx-background-color: #0F172A;
     -fx-padding: 0;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.25), 16, 0, 4, 0);
 }
 
 .sidebar-logo {
@@ -23,7 +28,7 @@
 }
 
 .nav-section {
-    -fx-padding: 12 10;
+    -fx-padding: 14 10;
 }
 
 .nav-item {
@@ -32,7 +37,7 @@
     -fx-font-size: 12px;
     -fx-font-weight: normal;
     -fx-alignment: CENTER_LEFT;
-    -fx-padding: 10 14;
+    -fx-padding: 11 14;
     -fx-background-radius: 8;
     -fx-cursor: hand;
     -fx-border-color: transparent;
@@ -71,8 +76,8 @@
 .topbar {
     -fx-background-color: white;
     -fx-padding: 0 24;
-    -fx-min-height: 52;
-    -fx-max-height: 52;
+    -fx-min-height: 54;
+    -fx-max-height: 54;
     -fx-border-color: transparent transparent #E2E8F0 transparent;
     -fx-border-width: 0 0 1 0;
 }
@@ -97,6 +102,7 @@
     -fx-border-width: 1;
     -fx-border-radius: 10;
     -fx-spacing: 6;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.04), 8, 0, 0, 2);
 }
 
 .stat-label {
@@ -126,7 +132,7 @@
 
 /* ── SEARCH ─────────────────────────────────────────────── */
 .search-field {
-    -fx-background-color: white;
+    -fx-background-color: #F8FAFC;
     -fx-background-radius: 8;
     -fx-border-radius: 8;
     -fx-border-color: #E2E8F0;
@@ -137,6 +143,7 @@
 }
 
 .search-field:focused {
+    -fx-background-color: white;
     -fx-border-color: #10B981;
     -fx-border-width: 1.5;
 }
@@ -160,6 +167,45 @@
 
 .btn-del  { -fx-background-color: #FEE2E2; -fx-text-fill: #DC2626; }
 .btn-del:hover  { -fx-background-color: #FECACA; }
+
+.btn-pdf  { -fx-background-color: #7C3AED; -fx-text-fill: white; }
+.btn-pdf:hover  { -fx-background-color: #6D28D9; }
+
+/* ── FILTER PANEL ───────────────────────────────────────── */
+.btn-filter {
+    -fx-background-color: #F1F5F9;
+    -fx-text-fill: #475569;
+    -fx-border-color: #E2E8F0;
+    -fx-border-width: 1;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+}
+.btn-filter:hover { -fx-background-color: #E2E8F0; -fx-text-fill: #1E293B; }
+
+.btn-reset {
+    -fx-background-color: #FEE2E2;
+    -fx-text-fill: #DC2626;
+    -fx-border-color: transparent;
+    -fx-background-radius: 8;
+}
+.btn-reset:hover { -fx-background-color: #FECACA; }
+
+.filter-combo {
+    -fx-background-color: white;
+    -fx-border-color: #E2E8F0;
+    -fx-border-width: 1;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+}
+
+.filter-date .text-field {
+    -fx-background-color: white;
+    -fx-border-color: #E2E8F0;
+    -fx-border-width: 1;
+    -fx-border-radius: 8;
+    -fx-font-size: 12px;
+    -fx-padding: 6 8;
+}
 
 /* ── TABLE ──────────────────────────────────────────────── */
 .main-table {
@@ -222,11 +268,11 @@
 /* ── SCROLLBAR ──────────────────────────────────────────── */
 .scroll-bar:vertical .thumb,
 .scroll-bar:horizontal .thumb {
-    -fx-background-color: #E2E8F0;
+    -fx-background-color: #CBD5E1;
     -fx-background-radius: 4;
 }
 .scroll-bar:vertical .thumb:hover {
-    -fx-background-color: #CBD5E1;
+    -fx-background-color: #94A3B8;
 }
 .scroll-bar .track,
 .scroll-bar .track-background {
@@ -255,7 +301,7 @@
 .text-field,
 .date-picker .text-field,
 .combo-box .text-field {
-    -fx-background-color: white;
+    -fx-background-color: #F8FAFC;
     -fx-background-radius: 8;
     -fx-border-radius: 8;
     -fx-border-color: #E2E8F0;
@@ -266,12 +312,13 @@
 
 .text-field:focused,
 .date-picker:focused .text-field {
+    -fx-background-color: white;
     -fx-border-color: #10B981;
     -fx-border-width: 1.5;
 }
 
 .combo-box {
-    -fx-background-color: white;
+    -fx-background-color: #F8FAFC;
     -fx-background-radius: 8;
     -fx-border-color: #E2E8F0;
     -fx-border-width: 1;
@@ -297,6 +344,7 @@
     -fx-border-width: 1;
     -fx-border-radius: 10;
     -fx-padding: 18 20;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.04), 8, 0, 0, 2);
 }
 
 .stat-sub {
@@ -314,6 +362,7 @@
     -fx-border-radius: 10;
     -fx-padding: 14 16;
     -fx-cursor: hand;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.04), 8, 0, 0, 2);
 }
 
 .action-card:hover {
@@ -347,7 +396,7 @@
     -fx-text-fill: #CBD5E1;
 }
 
-/* ── DASHBOARD SCROLLPANE ───────────────────────────────── */
+/* ── SCROLL PANE ─────────────────────────────────────────── */
 .scroll-pane {
     -fx-background-color: #F8FAFC;
     -fx-background: #F8FAFC;
@@ -377,45 +426,6 @@
     -fx-padding: 0;
 }
 
-.btn-pdf { -fx-background-color: #7C3AED; -fx-text-fill: white; }
-.btn-pdf:hover { -fx-background-color: #6D28D9; }
-
-/* ── FILTER PANEL ───────────────────────────────────────── */
-.btn-filter {
-    -fx-background-color: #F1F5F9;
-    -fx-text-fill: #475569;
-    -fx-border-color: #E2E8F0;
-    -fx-border-width: 1;
-    -fx-border-radius: 8;
-    -fx-background-radius: 8;
-}
-.btn-filter:hover { -fx-background-color: #E2E8F0; }
-
-.btn-reset {
-    -fx-background-color: #FEE2E2;
-    -fx-text-fill: #DC2626;
-    -fx-border-color: transparent;
-    -fx-background-radius: 8;
-}
-.btn-reset:hover { -fx-background-color: #FECACA; }
-
-.filter-combo {
-    -fx-background-color: white;
-    -fx-border-color: #E2E8F0;
-    -fx-border-width: 1;
-    -fx-border-radius: 8;
-    -fx-background-radius: 8;
-}
-
-.filter-date .text-field {
-    -fx-background-color: white;
-    -fx-border-color: #E2E8F0;
-    -fx-border-width: 1;
-    -fx-border-radius: 8;
-    -fx-font-size: 12px;
-    -fx-padding: 6 8;
-}
-
 /* ── CHARTS ─────────────────────────────────────────────── */
 .chart {
     -fx-background-color: transparent;
@@ -427,8 +437,8 @@
     -fx-background-radius: 6;
 }
 
-.chart-vertical-grid-lines  { -fx-stroke: #F1F5F9; }
-.chart-horizontal-grid-lines { -fx-stroke: #F1F5F9; }
+.chart-vertical-grid-lines   { -fx-stroke: #F1F5F9; }
+.chart-horizontal-grid-lines  { -fx-stroke: #F1F5F9; }
 
 .chart-title {
     -fx-font-size: 12px;
